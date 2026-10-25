@@ -31,7 +31,7 @@ export function LeadingClientsPanel({ summary }: { summary: DashboardSummary }) 
                 type="button"
                 aria-pressed={metric === m}
                 onClick={() => setMetric(m)}
-                className={cn('rounded-md px-2.5 py-1 text-[12.5px] font-medium', metric === m ? 'bg-glacier text-fjord-strong' : 'text-ink-2 hover:text-ink')}
+                className={cn('min-h-11 rounded-control px-2.5 text-[12.5px] font-medium transition-colors', metric === m ? 'bg-glacier text-fjord-strong' : 'text-ink-2 hover:text-ink')}
               >
                 {LABEL[m]}
               </button>
@@ -40,7 +40,9 @@ export function LeadingClientsPanel({ summary }: { summary: DashboardSummary }) 
         }
       />
       {rows.length === 0 ? (
-        <EmptyState title="No named clients in this period">Goods in this period are all held as stock. Assign a client when editing a good.</EmptyState>
+        <EmptyState title={summary.totals.goods ? 'No named clients in this period' : 'No clients to rank in this period'}>
+          {summary.totals.goods ? 'Goods in this period are all held as stock. Assign a client when editing a good.' : 'Client rankings appear when goods are recorded for a named client.'}
+        </EmptyState>
       ) : (
         <ol className="px-[18px] py-1.5">
           {rows.map((r, i) => (

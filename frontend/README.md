@@ -12,6 +12,20 @@ npm run dev                   # http://localhost:3000
 
 In Supabase (Authentication → URL Configuration) set **Site URL** to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` to **Redirect URLs**, so invitation and password-reset links land on the set-password screen.
 
+### Access over Wi-Fi
+
+Run both the frontend and backend on your computer, then open the frontend's
+printed Network URL on a device on the same Wi-Fi. Keep `NEXT_PUBLIC_API_URL`
+pointing at `http://localhost:4000/api`: during development, Next.js proxies
+browser requests through the frontend's `/api` path to that local API. The browser
+therefore uses the same address as the page, and the API keeps verifying access tokens.
+The dev server detects the computer's current IPv4 addresses instead of keeping a fixed IP list.
+
+Use your WonderImport account password with your email address. Password-reset
+and invitation emails also need the network address's `/auth/confirm` URL added
+to Supabase's allowed Redirect URLs if you want to open those links on that device.
+Production keeps using its configured API URL directly.
+
 ## Layout
 
 ```text

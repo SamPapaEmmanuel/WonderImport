@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
+import { count } from '@/lib/format';
 import { STATUS_META } from '@/lib/status';
 import type { ShipmentStatus } from '@/lib/types';
 
@@ -9,6 +11,7 @@ export interface RouteStation {
   detail?: string;
   href?: string;
   flag?: { label: string; href?: string };
+  selected?: boolean;
 }
 
 /**
@@ -18,35 +21,35 @@ export interface RouteStation {
 export function ShippingRoute({ stations, footnote }: { stations: RouteStation[]; footnote?: string }) {
   const total = stations.reduce((n, s) => n + s.count, 0);
   return (
-    <div className="overflow-x-auto px-6 pt-6 pb-5">
-      <ol className="grid min-w-[760px] grid-cols-6">
+    <div className="px-4 pt-3 pb-5 sm:px-6 sm:pt-4">
+      <ol aria-label="Shipment stages" className="route-stations">
         {stations.map((s, i) => {
           const color = STATUS_META[s.status].color;
           const inner = (
             <>
-              <span aria-hidden className="relative z-[1] mb-2.5 size-[26px] rounded-full border-[5px] bg-surface transition-transform group-hover:scale-110" style={{ borderColor: color }} />
-              <span className="text-[13px] font-medium text-ink-2">{STATUS_META[s.status].label}</span>
-              <span className={cn('text-[26px] leading-tight font-semibold', s.count === 0 && 'text-ink-3')}>{s.count}</span>
-              {s.detail && <span className="text-[12.5px] text-ink-3">{s.detail}</span>}
+              <span aria-hidden className="route-dot" />
+              <span className="route-label text-[13px] font-medium text-ink-2">{STATUS_META[s.status].label}</span>
+              <span className={cn('route-count text-[26px] leading-tight font-semibold', s.count === 0 && 'text-ink-2')}>{count(s.count)}</span>
+              {s.detail && <span className="route-detail text-[13px] text-ink-3">{s.detail}</span>}
             </>
           );
           return (
-            <li key={s.status} className="relative flex flex-col items-center text-center">
-              {i < stations.length - 1 && <span aria-hidden className="absolute top-[11px] left-1/2 h-1 w-full opacity-55" style={{ background: color }} />}
+            <li key={s.status} className="route-station" style={{ '--stage-color': color } as CSSProperties}>
+              {i < stations.length - 1 && <span aria-hidden className="route-connector" />}
               {s.href ? (
-                <Link href={s.href} className="group flex flex-col items-center rounded-panel px-2" aria-label={`${STATUS_META[s.status].label}: ${s.count} goods`}>
+                <Link href={s.href} className="route-stop" aria-current={s.selected ? 'step' : undefined} aria-label={`${STATUS_META[s.status].label}: ${count(s.count)} ${s.count === 1 ? 'good' : 'goods'}${s.detail ? `, ${s.detail} landed cost` : ''}`}>
                   {inner}
                 </Link>
               ) : (
-                <div className="group flex flex-col items-center px-2">{inner}</div>
+                <div className="route-stop">{inner}</div>
               )}
               {s.flag &&
                 (s.flag.href ? (
-                  <Link href={s.flag.href} className="mt-1.5 rounded-full bg-amber-bg px-2.5 py-0.5 text-xs font-medium text-amber hover:underline">
+                  <Link href={s.flag.href} className="relative mt-1 inline-flex min-h-11 items-center rounded-control bg-amber-bg px-2.5 text-xs font-medium text-amber hover:underline">
                     {s.flag.label}
                   </Link>
                 ) : (
-                  <span className="mt-1.5 rounded-full bg-amber-bg px-2.5 py-0.5 text-xs font-medium text-amber">{s.flag.label}</span>
+                  <span className="relative mt-1 inline-block rounded-control bg-amber-bg px-2.5 py-1 text-xs font-medium text-amber">{s.flag.label}</span>
                 ))}
             </li>
           );
@@ -54,15 +57,16 @@ export function ShippingRoute({ stations, footnote }: { stations: RouteStation[]
       </ol>
       {total > 0 && (
         <>
-          <div className="mt-5 flex h-2 min-w-[760px] gap-0.5 overflow-hidden rounded-md" aria-hidden>
+          <div className="mt-3 flex h-2 overflow-hidden rounded-full" role="img" aria-label={`Share of goods by stage: ${stations.map((s) => `${STATUS_META[s.status].label} ${((s.count / total) * 100).toFixed(1)}%`).join(', ')}`}>
             {stations.map((s) => (s.count ? <span key={s.status} style={{ flex: s.count, background: STATUS_META[s.status].color }} /> : null))}
           </div>
-          <div className="mt-2 flex min-w-[760px] justify-between text-xs text-ink-3">
+          <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-ink-3">
             <span>Share of goods by stage</span>
             {footnote && <span>{footnote}</span>}
           </div>
         </>
       )}
+      {total === 0 && <p className="mt-3 rounded-control bg-mist px-3 py-3 text-[13px] text-ink-2">No goods in this view yet. Stage shares will appear as goods are recorded.</p>}
     </div>
   );
 }

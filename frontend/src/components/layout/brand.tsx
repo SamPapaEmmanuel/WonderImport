@@ -9,13 +9,13 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'grid size-[28px] flex-none place-items-center overflow-hidden rounded-[10px] bg-white ring-1 ring-white/20',
+        'grid size-11 flex-none place-items-center overflow-hidden rounded-[14px] bg-[#fff8e5] ring-1 ring-white/20',
         className,
       )}
       aria-hidden
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.jpg" alt="" width={28} height={28} className="size-[28px] object-cover" />
+      <img src="/logo.jpg" alt="" width={44} height={44} className="size-11 object-cover" />
     </span>
   );
 }

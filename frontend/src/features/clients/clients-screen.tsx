@@ -172,9 +172,9 @@ export function ClientsScreen() {
       />
       <Panel>
         <div className="flex flex-wrap items-center gap-2.5 border-b border-line-soft px-[18px] py-3.5">
-          <label className="flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-control border border-line px-3 text-ink-3 focus-within:border-tide focus-within:ring-2 focus-within:ring-tide/30 sm:max-w-[340px]">
+          <label className="flex h-11 min-w-[220px] flex-1 items-center gap-2 rounded-control border border-line px-3 text-ink-3 focus-within:border-tide focus-within:ring-2 focus-within:ring-tide/30 sm:max-w-[340px]">
             <Search className="size-4" aria-hidden />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, code, phone or email" aria-label="Search clients" className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, code, phone or email" aria-label="Search clients" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3 sm:text-sm" />
           </label>
           <div className="w-44">
             <Select

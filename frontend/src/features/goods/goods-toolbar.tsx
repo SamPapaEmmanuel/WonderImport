@@ -51,17 +51,17 @@ export function GoodsToolbar({ filters, onChange }: ToolbarProps) {
   return (
     <div className="flex flex-col gap-3 border-b border-line-soft px-[18px] py-3.5">
       <div className="flex flex-wrap items-center gap-2.5">
-        <label className="flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink-3 focus-within:border-tide focus-within:ring-2 focus-within:ring-tide/30 sm:max-w-[340px]">
+        <label className="flex h-11 min-w-[220px] flex-1 items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink-3 focus-within:border-tide focus-within:ring-2 focus-within:ring-tide/30 sm:max-w-[340px]">
           <Search className="size-4 flex-none" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Item, tracking number, client, supplier"
             aria-label="Search goods"
-            className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3 sm:text-sm"
           />
           {q && (
-            <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="rounded p-0.5 hover:text-ink">
+            <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="-mr-3 grid size-11 flex-none place-items-center rounded-control hover:text-ink">
               <X className="size-3.5" />
             </button>
           )}
@@ -78,7 +78,7 @@ export function GoodsToolbar({ filters, onChange }: ToolbarProps) {
                 onClick={() => toggleStatus(s)}
                 style={{ ['--c' as string]: STATUS_META[s].color }}
                 className={cn(
-                  'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] font-medium transition-colors',
+                  'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors',
                   on ? 'border-[color:var(--c)] bg-[color-mix(in_srgb,var(--c)_12%,transparent)] text-ink' : 'border-line text-ink-2 hover:border-ink-3',
                 )}
               >

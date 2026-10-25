@@ -84,7 +84,7 @@ export function FileDrop({ file, onFile, accept, maxBytes, error, disabled }: Fi
           {accept.join(' or ')}, up to {size(maxBytes)} and 2,000 goods
         </span>
       </button>
-      <input ref={input} type="file" accept={accept.join(',')} className="sr-only" tabIndex={-1} onChange={(e) => take(e.target.files?.[0] ?? undefined)} />
+      <input ref={input} type="file" aria-label="Choose a spreadsheet to import" accept={accept.join(',')} className="sr-only" tabIndex={-1} disabled={disabled} onChange={(e) => take(e.target.files?.[0] ?? undefined)} />
       {shownError && (
         <p role="alert" className="mt-1.5 text-[12.5px] text-rose">
           {shownError}

@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next';
+import { hostname, networkInterfaces } from 'node:os';
+import { apiRouting } from './src/lib/api-routing';
 
 const isDev = process.env.NODE_ENV !== 'production';
 const origin = (url: string | undefined) => {
@@ -10,6 +12,15 @@ const origin = (url: string | undefined) => {
 };
 const api = origin(process.env.NEXT_PUBLIC_API_URL);
 const supabase = origin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const { proxyTarget } = apiRouting(process.env.NEXT_PUBLIC_API_URL ?? '', isDev);
+const developmentHosts = Array.from(new Set([
+  'localhost',
+  '127.0.0.1',
+  hostname(),
+  ...Object.values(networkInterfaces()).flatMap((addresses) =>
+    (addresses ?? []).filter((address) => address.family === 'IPv4' && !address.internal).map((address) => address.address),
+  ),
+]));
 
 /**
  * The browser may only talk to this site, the WonderImport API and the Supabase project.
@@ -41,9 +52,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  allowedDevOrigins: ['localhost:3000', '172.20.10.3:3000', '172.20.10.3'],
+  allowedDevOrigins: developmentHosts,
   experimental: {
     agentUpgrade: 'security',
+  },
+  async rewrites() {
+    return proxyTarget ? [{ source: '/api/:path*', destination: `${proxyTarget}/:path*` }] : [];
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

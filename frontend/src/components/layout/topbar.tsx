@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Menu, Search } from 'lucide-react';
+import { dateTime } from '@/lib/format';
+import { cn } from '@/lib/cn';
 import { usePricingSettings } from '@/features/settings/use-pricing-settings';
 import { useUiStore } from '@/stores/ui-store';
 import { ThemeToggle } from './theme-toggle';
@@ -10,10 +13,11 @@ import { UserMenu } from './user-menu';
 
 export function Topbar() {
   const setMobileNav = useUiStore((s) => s.setMobileNav);
+  const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
-  const { data: pricing } = usePricingSettings();
+  const { data: pricing, error: pricingError, load } = usePricingSettings();
 
   // "/" focuses search from anywhere outside a text field.
   useEffect(() => {
@@ -35,35 +39,54 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-[60px] items-center gap-3 border-b border-line bg-surface px-4 sm:gap-4 sm:px-7">
-      <button type="button" onClick={() => setMobileNav(true)} className="rounded-md p-1.5 text-ink-2 hover:bg-mist lg:hidden" aria-label="Open navigation">
+    <header className="sticky top-0 z-20 flex min-h-[76px] flex-wrap items-center gap-x-2 gap-y-2 border-b border-line-soft bg-surface px-4 py-3 sm:gap-x-4 sm:px-6 xl:min-h-[84px] xl:px-8">
+      {/* Mobile menu */}
+      <button
+        type="button"
+        onClick={() => setMobileNav(true)}
+        className="grid size-11 flex-none place-items-center rounded-full text-ink-2 hover:bg-mist md:hidden"
+        aria-label="Open navigation"
+        aria-haspopup="dialog"
+        aria-expanded={mobileNavOpen}
+        aria-controls="mobile-navigation"
+      >
         <Menu className="size-5" />
       </button>
 
-      <form onSubmit={submit} role="search" className="flex min-w-0 max-w-[460px] flex-1">
-        <label className="flex w-full items-center gap-2 rounded-control border border-line bg-mist px-3 py-[7px] text-ink-3 focus-within:border-tide focus-within:ring-2 focus-within:ring-tide/30">
-          <Search className="size-4 flex-none" aria-hidden />
+      {/* Search */}
+      <form onSubmit={submit} role="search" className="order-3 flex min-w-0 basis-full sm:order-none sm:max-w-[670px] sm:flex-1 sm:basis-auto">
+        <label className="flex min-h-11 w-full items-center gap-3 rounded-full border border-transparent bg-mist px-4 text-ink-3 transition-colors focus-within:border-tide focus-within:ring-2 focus-within:ring-tide/20">
+          <Search className="size-[19px] flex-none" aria-hidden />
           <input
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search tracking number, item or client"
             aria-label="Search goods"
-            className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3 sm:text-sm"
           />
-          <kbd className="hidden rounded border border-line px-1.5 text-[11px] sm:inline">/</kbd>
+          <kbd aria-hidden className="hidden rounded-md border border-line bg-surface px-1.5 text-[11px] text-ink-3 lg:inline">/</kbd>
         </label>
       </form>
 
+      {/* Exchange rate */}
       {pricing && (
-        <span className="ml-auto hidden rounded-full border border-line px-3 py-1 text-[13px] whitespace-nowrap text-ink-2 md:inline" title="Default exchange rate for new goods">
-          1 CNY = <b className="font-semibold text-ink">GHS {pricing.defaultExchangeRate}</b>
-        </span>
+        <Link
+          href="/settings"
+          className="ml-auto inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-3 text-xs whitespace-nowrap text-ink-2 transition-colors hover:bg-mist xl:px-4 xl:text-[13px]"
+          title={`Company default rate for new goods. ${pricing.updatedAt ? `Updated ${dateTime(pricing.updatedAt)}${pricing.updatedBy ? ` by ${pricing.updatedBy}` : ''}.` : 'Source: reference spreadsheet.'} View pricing settings.`}
+          aria-label={`Company default exchange rate: 1 CNY equals GHS ${pricing.defaultExchangeRate}. ${pricing.updatedAt ? `Updated ${dateTime(pricing.updatedAt)}.` : 'Source: reference spreadsheet.'} View pricing settings.`}
+        >
+          1 CNY = <b className="ml-1 font-semibold text-ink">GHS {pricing.defaultExchangeRate}</b>
+        </Link>
       )}
-      <div className={pricing ? '' : 'ml-auto'}>
+      {pricingError && <button type="button" onClick={() => void load(true)} className="ml-auto min-h-11 rounded-full border border-line px-3 text-xs text-ink-2">Retry rate</button>}
+
+      {/* User + theme */}
+      <div className={cn(!pricing && !pricingError && 'ml-auto', 'flex items-center gap-2 xl:gap-5')}>
         <UserMenu />
+        <ThemeToggle />
       </div>
-      <ThemeToggle />
     </header>
   );
 }

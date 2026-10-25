@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Banknote, Package, Percent, Plus, Tag, TrendingUp, Truck } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button, buttonClass } from '@/components/ui/button';
-import { KpiBand, MoneyFigure } from '@/components/ui/kpi-band';
+import { KpiBand, MoneyFigure, type Kpi } from '@/components/ui/kpi-band';
 import { Notice } from '@/components/ui/notice';
 import { Panel, PanelHeader } from '@/components/ui/panel';
 import { ShippingRoute } from '@/components/ui/shipping-route';
@@ -30,6 +30,15 @@ const PERIODS: { key: PeriodKey; label: string }[] = [
   { key: 'all', label: 'All time' },
 ];
 
+const METRIC_STYLES: Pick<Kpi, 'icon' | 'tone'>[] = [
+  { icon: Package, tone: 'blue' },
+  { icon: Truck, tone: 'lavender' },
+  { icon: Banknote, tone: 'mint' },
+  { icon: Tag, tone: 'cream' },
+  { icon: TrendingUp, tone: 'profit' },
+  { icon: Percent, tone: 'margin' },
+];
+
 function describePeriod(p: DashboardSummary['period']) {
   if (!p.from && !p.to) return 'All goods recorded, by order date';
   return `Goods ordered between ${date(p.from)} and ${date(p.to)}`;
@@ -38,8 +47,8 @@ function describePeriod(p: DashboardSummary['period']) {
 function DashboardSkeleton() {
   return (
     <>
-      <KpiBand loading items={['Goods recorded', 'In transit', 'Landed cost', 'Projected revenue', 'Projected profit', 'Average margin'].map((label) => ({ label, value: null }))} />
-      <Skeleton className="h-[230px] w-full rounded-panel" />
+      <KpiBand appearance="dashboard" loading items={['Goods recorded', 'In transit', 'Landed cost', 'Projected revenue', 'Projected profit', 'Average margin'].map((label, i) => ({ label, value: null, ...METRIC_STYLES[i] }))} />
+      <Skeleton className="h-[470px] w-full rounded-panel sm:h-[230px]" />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
         <Skeleton className="h-[380px] rounded-panel" />
         <Skeleton className="h-[380px] rounded-panel" />
@@ -55,31 +64,36 @@ export function DashboardScreen() {
   const editable = can.editGoods(useSessionStore((s) => s.me?.role));
   const raw = sp.get('period');
   const period: PeriodKey = PERIODS.some((p) => p.key === raw) ? (raw as PeriodKey) : 'all';
-  const { data: s, error, loading, reload } = useRequest(() => getDashboardSummary(period), [period]);
+  const { data: s, error, reload } = useRequest(() => getDashboardSummary(period), [period], { keepPrevious: false });
 
-  const setPeriod = (key: PeriodKey) => router.replace(key === 'all' ? pathname : `${pathname}?period=${key}`, { scroll: false });
+  const setPeriod = (key: PeriodKey) => {
+    const query = new URLSearchParams(sp.toString());
+    if (key === 'all') query.delete('period');
+    else query.set('period', key);
+    router.replace(query.size ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   const header = (
     <PageHeader
       title="Dashboard"
-      description={s ? describePeriod(s.period) : ' '}
+      description={s?.period.key === period ? describePeriod(s.period) : 'All goods recorded, by order date'}
       actions={
         <>
-          <div role="group" aria-label="Period" className="inline-flex rounded-control border border-line bg-surface p-[3px]">
+          <div role="group" aria-label="Period" className="inline-flex max-w-full rounded-full border border-line bg-surface p-[3px] shadow-[var(--panel-shadow)]">
             {PERIODS.map((p) => (
               <button
                 key={p.key}
                 type="button"
                 aria-pressed={period === p.key}
                 onClick={() => setPeriod(p.key)}
-                className={cn('rounded-md px-3 py-1 text-[13px] font-medium', period === p.key ? 'bg-glacier text-fjord-strong' : 'text-ink-2 hover:text-ink')}
+                className={cn('min-h-11 rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 sm:px-4', period === p.key ? 'bg-glacier text-fjord-strong' : 'text-ink-2 hover:bg-mist hover:text-ink')}
               >
                 {p.label}
               </button>
             ))}
           </div>
           {editable && (
-            <Link href="/goods?new=1" className={buttonClass('primary', 'md', 'gap-2')}>
+            <Link href="/goods?new=1" className={buttonClass('primary', 'md', 'gap-2 rounded-full px-5')}>
               <Plus className="size-4" aria-hidden /> Add good
             </Link>
           )}
@@ -98,7 +112,7 @@ export function DashboardScreen() {
       </>
     );
 
-  if (!s || (loading && s.period.key !== period)) {
+  if (!s || s.period.key !== period) {
     return (
       <>
         {header}
@@ -109,32 +123,14 @@ export function DashboardScreen() {
 
   const t = s.totals;
 
-  if (t.goods === 0) {
-    return (
-      <>
-        {header}
-        <Panel>
-          {s.period.key === 'all' ? (
-            <EmptyState title="No goods recorded yet" action={editable && <Link href="/goods?new=1" className="font-medium text-fjord hover:underline">Add the first good</Link>}>
-              The dashboard fills in as goods are added: costs, expected profit, where each parcel is, and who it is for.
-            </EmptyState>
-          ) : (
-            <EmptyState title={`No goods were ordered in this period (${s.period.label.toLowerCase()})`} action={<Button size="sm" onClick={() => setPeriod('all')}>Show all time</Button>}>
-              The period counts goods by their order date.
-            </EmptyState>
-          )}
-        </Panel>
-      </>
-    );
-  }
-
-  const delivered = s.pipeline.find((p) => p.status === 'DELIVERED')!;
+  const delivered = s.pipeline.find((p) => p.status === 'DELIVERED');
 
   return (
     <>
       {header}
 
       <KpiBand
+        appearance="dashboard"
         items={[
           { label: 'Goods recorded', value: count(t.goods), hint: `${count(t.units)} units`, href: goodsHref(s.period) },
           { label: 'In transit', value: count(t.inTransit.goods), hint: `${ghs(t.inTransit.landedCost)} landed cost`, href: goodsHref(s.period, { status: ['IN_TRANSIT'] }) },
@@ -142,13 +138,27 @@ export function DashboardScreen() {
           { label: 'Projected revenue', value: <MoneyFigure value={t.revenue} />, hint: 'At active selling prices', href: goodsHref(s.period, { sort: 'expectedRevenue:desc' }) },
           {
             label: 'Projected profit',
-            value: <MoneyFigure value={t.profit} tone={Number(t.profit) < 0 ? 'neg' : 'pos'} />,
+            value: <MoneyFigure value={t.profit} tone={Number(t.profit) < 0 ? 'neg' : undefined} />,
             hint: 'Revenue minus landed cost',
             href: goodsHref(s.period, { sort: 'profit:desc' }),
           },
           { label: 'Average margin', value: percent(t.margin), hint: 'Total profit ÷ revenue', href: goodsHref(s.period, { sort: 'margin:asc' }) },
-        ]}
+        ].map((item, i) => ({ ...item, ...METRIC_STYLES[i] }))}
       />
+
+      {t.goods === 0 && (
+        <Panel>
+          {s.period.key === 'all' ? (
+            <EmptyState title="No goods recorded yet" action={editable && <Link href="/goods?new=1" className={buttonClass('primary', 'sm')}>Add the first good</Link>}>
+              Add goods to see costs, projected profit, and each parcel’s progress.
+            </EmptyState>
+          ) : (
+            <EmptyState title={`No goods were ordered in this period (${s.period.label.toLowerCase()})`} action={<Button size="sm" onClick={() => setPeriod('all')}>Show all time</Button>}>
+              Try a wider period. Totals are based on the goods’ order dates.
+            </EmptyState>
+          )}
+        </Panel>
+      )}
 
       {t.checkInMissing > 0 && (
         <Notice tone="warning" title={`${count(t.checkInMissing)} ${t.checkInMissing === 1 ? 'good has' : 'goods have'} passed the China warehouse without a check-in`}>
@@ -159,7 +169,7 @@ export function DashboardScreen() {
       )}
 
       <Panel>
-        <PanelHeader title="Shipping route" description="Goods count and landed cost at each stage. Select a stage to open those goods." />
+        <PanelHeader title="Shipping route" icon={<Truck className="size-6" />} description="Goods count and landed cost at each stage. Select a stage to open those goods." />
         <ShippingRoute
           stations={s.pipeline.map((p) => ({
             status: p.status,
@@ -168,7 +178,7 @@ export function DashboardScreen() {
             href: goodsHref(s.period, { status: [p.status] }),
             flag: p.checkInMissing ? { label: `${p.checkInMissing} not checked in`, href: goodsHref(s.period, { status: [p.status], checkIn: 'missing' }) } : undefined,
           }))}
-          footnote={`${Math.round((delivered.goods / t.goods) * 100)}% ${STATUS_META.DELIVERED.label.toLowerCase()}`}
+          footnote={`${t.goods ? Math.round(((delivered?.goods ?? 0) / t.goods) * 100) : 0}% ${STATUS_META.DELIVERED.label.toLowerCase()}`}
         />
       </Panel>
 
@@ -182,7 +192,7 @@ export function DashboardScreen() {
               </Link>
             }
           />
-          <CompactGoodsTable rows={s.recent} />
+          <CompactGoodsTable rows={s.recent} empty={<EmptyState title="No recent goods in this period">Goods will appear here when they are recorded or updated.</EmptyState>} />
         </Panel>
         <LeadingClientsPanel summary={s} />
       </div>

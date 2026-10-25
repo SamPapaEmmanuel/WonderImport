@@ -33,6 +33,11 @@ After the first `npm install` in each folder, commit the `package-lock.json` fil
 3. Frontend: follow `frontend/README.md` (env, `npm run dev` on port 3000).
 4. Sign in with the administrator email you set as `SEED_ADMIN_EMAIL`.
 
+On Windows, run `.\dev.cmd` from `frontend/` and `backend/` in separate terminals.
+The launcher finds a per-user Node.js 22 installation even when the terminal has
+an old PATH, then runs the package's existing development command through `npm.cmd`.
+From the repository root, use `.\dev.cmd frontend` or `.\dev.cmd backend`.
+
 ## Phase status
 
 | Phase | Scope | Status |

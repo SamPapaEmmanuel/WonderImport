@@ -57,7 +57,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty, onRowClick
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label={`${caption ?? 'Data'} table. Scroll horizontally to see all columns.`}>
       <table className="w-full border-collapse text-[13px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>

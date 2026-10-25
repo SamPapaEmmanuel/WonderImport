@@ -16,7 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <MobileNav />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
-          <main id="main" className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-6 pb-10 sm:px-7">
+          <main id="main" className="mx-auto flex w-full max-w-[1800px] flex-col gap-5 px-4 pt-6 pb-10 sm:px-6 sm:pt-7 xl:px-8">
             {children}
           </main>
         </div>

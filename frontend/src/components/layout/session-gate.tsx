@@ -51,9 +51,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
   if (status !== 'ready') {
     return (
       <div className="flex min-h-dvh" aria-busy="true" aria-label="Loading your workspace">
-        <div className="hidden w-[232px] bg-harbour lg:block" />
+        <div className="hidden w-20 bg-harbour md:block xl:w-[264px] 2xl:w-[280px]" />
         <div className="flex-1">
-          <div className="h-[60px] border-b border-line bg-surface" />
+          <div className="h-[76px] border-b border-line bg-surface xl:h-[84px]" />
           <div className="flex flex-col gap-5 p-7">
             <Skeleton className="h-7 w-48" />
             <Skeleton className="h-24 w-full" />

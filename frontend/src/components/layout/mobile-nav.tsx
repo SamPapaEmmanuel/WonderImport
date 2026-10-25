@@ -1,43 +1,61 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useUiStore } from '@/stores/ui-store';
 import { BrandMark } from './brand';
-import { SidebarNav } from './sidebar';
+import { PricingNote, SidebarNav } from './sidebar';
 
 /** Slide-in navigation for screens narrower than the desktop sidebar breakpoint. */
 export function MobileNav() {
   const open = useUiStore((s) => s.mobileNavOpen);
   const setOpen = useUiStore((s) => s.setMobileNav);
   const pathname = usePathname();
+  const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => setOpen(false), [pathname, setOpen]);
 
   useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const onResize = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener('change', onResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener('change', onResize);
+    };
   }, [open, setOpen]);
 
-  if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 lg:hidden">
-      <button type="button" className="absolute inset-0 bg-harbour/50" aria-label="Close navigation" onClick={() => setOpen(false)} />
-      <div className="absolute inset-y-0 left-0 flex w-[260px] flex-col gap-6 bg-harbour px-3.5 pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-5 text-side-text">
+    <dialog
+      ref={ref}
+      id="mobile-navigation"
+      aria-label="Main navigation"
+      onCancel={() => setOpen(false)}
+      onClose={() => setOpen(false)}
+      onClick={(e) => { if (e.target === ref.current) setOpen(false); }}
+      className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-[min(310px,calc(100vw-32px))] max-w-none border-0 bg-harbour p-0 text-side-text backdrop:bg-black/45"
+    >
+      <div className="flex min-h-full flex-col gap-7 px-[18px] pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-5">
         <div className="flex items-center justify-between px-2">
           <span className="flex items-center gap-2.5 text-base font-semibold text-white">
             <BrandMark />
             WonderImport
           </span>
-          <button type="button" onClick={() => setOpen(false)} className="rounded-md p-1 hover:bg-harbour-2" aria-label="Close navigation">
+          <button type="button" onClick={() => setOpen(false)} className="grid size-11 flex-none place-items-center rounded-full hover:bg-harbour-2" aria-label="Close navigation">
             <X className="size-5" />
           </button>
         </div>
         <SidebarNav onNavigate={() => setOpen(false)} />
+        <div className="mt-auto rounded-panel border border-white/15 p-2"><PricingNote /></div>
       </div>
-    </div>
+    </dialog>
   );
 }

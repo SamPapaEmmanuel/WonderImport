@@ -19,7 +19,7 @@ export function ThemeToggle() {
       onClick={cycleTheme}
       aria-label={`Appearance: ${THEME_LABEL[theme]}. Switch to ${THEME_LABEL[upcoming]}.`}
       title={`Appearance: ${THEME_LABEL[theme]} — switch to ${THEME_LABEL[upcoming]}`}
-      className="rounded-md p-2 text-ink-2 hover:bg-mist"
+      className="grid size-11 flex-none place-items-center rounded-full border border-line text-ink-2 transition-colors hover:bg-mist"
     >
       <Icon className="size-5" aria-hidden />
     </button>

@@ -1,29 +1,24 @@
 @import "tailwindcss";
 
-/*
- * WonderImport visual system — see docs/PHASE-0-DECISIONS.md §7.
- * Modern neutral + violet theme. Semantic tokens live on :root so light and
- * dark themes share one set of utilities. Historic names (harbour/fjord/tide)
- * are kept as aliases so existing classes keep working.
- */
+/* Shared semantic tokens. Keep the historic aliases for existing screens. */
 :root {
   /* Sidebar + dark surfaces */
-  --harbour: #111116;
-  --harbour-2: #1e1e26;
+  --harbour: #111416;
+  --harbour-2: #272d36;
   /* Primary accent (violet) */
   --fjord: #5f3df6;
   --fjord-strong: #4c2fe0;
   --tide: #6d5df6;
   /* Tinted fills + canvas */
   --glacier: #eceafb;
-  --mist: #f4f4f7;
+  --mist: #f6f9fe;
   --surface: #ffffff;
-  --line: #e7e7ee;
-  --line-soft: #f0f0f5;
+  --line: #e5edf8;
+  --line-soft: #edf2f9;
   /* Ink scale */
-  --ink: #14141a;
-  --ink-2: #5b5b66;
-  --ink-3: #8b8b96;
+  --ink: #101523;
+  --ink-2: #53627f;
+  --ink-3: #596a88;
   /* Status */
   --mint: #1e8a5f;
   --mint-bg: #e3f5ec;
@@ -31,7 +26,17 @@
   --rose-bg: #fae7ec;
   --amber: #9a6414;
   --amber-bg: #faf0da;
-  --side-text: #a7a7b3;
+  --side-text: #c9d4df;
+  --primary: #11161f;
+  --primary-hover: #2b3342;
+  --primary-text: #ffffff;
+  --card-blue: #e9f4ff;
+  --card-lavender: #eeebfc;
+  --card-mint: #e1f5ee;
+  --card-cream: #fdf5e2;
+  --card-profit: #f3f1fd;
+  --card-margin: #eaf8f5;
+  --panel-shadow: 0 3px 18px rgb(39 64 108 / 3%);
   /* Text on violet/rose fills (primary and danger buttons) */
   --on-accent: #ffffff;
 
@@ -58,7 +63,7 @@
     --line-soft: #1e1e25;
     --ink: #f2f2f5;
     --ink-2: #b6b6c0;
-    --ink-3: #8a8a95;
+    --ink-3: #a0a0ad;
     --tide: #8f81fa;
     --mint: #3ecf8e;
     --rose: #f06a8a;
@@ -68,6 +73,15 @@
     --rose-bg: #3a1a24;
     --amber-bg: #2e2412;
     --side-text: #a3a3ae;
+    --primary: #ebe8ff;
+    --primary-hover: #d5cfff;
+    --primary-text: #171421;
+    --card-blue: #192939;
+    --card-lavender: #28223c;
+    --card-mint: #173129;
+    --card-cream: #332d1c;
+    --card-profit: #242133;
+    --card-margin: #1a2c2d;
     color-scheme: dark;
   }
 }
@@ -84,7 +98,7 @@
   --line-soft: #1e1e25;
   --ink: #f2f2f5;
   --ink-2: #b6b6c0;
-  --ink-3: #8a8a95;
+  --ink-3: #a0a0ad;
   --tide: #8f81fa;
   --mint: #3ecf8e;
   --rose: #f06a8a;
@@ -94,6 +108,15 @@
   --rose-bg: #3a1a24;
   --amber-bg: #2e2412;
   --side-text: #a3a3ae;
+  --primary: #ebe8ff;
+  --primary-hover: #d5cfff;
+  --primary-text: #171421;
+  --card-blue: #192939;
+  --card-lavender: #28223c;
+  --card-mint: #173129;
+  --card-cream: #332d1c;
+  --card-profit: #242133;
+  --card-margin: #1a2c2d;
   color-scheme: dark;
 }
 
@@ -119,9 +142,12 @@
   --color-amber-bg: var(--amber-bg);
   --color-side-text: var(--side-text);
   --color-on-accent: var(--on-accent);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-text: var(--primary-text);
 
- --font-sans: Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
---font-mono: "Courier New", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius-panel: 18px;
   --radius-control: 12px;
 }
@@ -130,6 +156,12 @@
   html,
   body {
     height: 100%;
+  }
+  button:not(:disabled), a, select {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled), select {
+    cursor: pointer;
   }
   body {
     background: var(--mist);
@@ -152,6 +184,95 @@
 }
 
 @layer components {
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .metric-card {
+    display: flex;
+    min-width: 0;
+    gap: 16px;
+    padding: 22px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+    transition: border-color 180ms, box-shadow 180ms;
+  }
+  a.metric-card:hover {
+    border-color: color-mix(in srgb, var(--tide) 45%, var(--line));
+    box-shadow: 0 5px 20px rgb(39 64 108 / 7%);
+  }
+  .metric-grid--dashboard .metric-card {
+    min-height: 152px;
+    border-color: color-mix(in srgb, var(--line) 45%, transparent);
+    box-shadow: none;
+  }
+  .metric-card[data-tone="blue"] { background: var(--card-blue); }
+  .metric-card[data-tone="lavender"] { background: var(--card-lavender); }
+  .metric-card[data-tone="mint"] { background: var(--card-mint); }
+  .metric-card[data-tone="cream"] { background: var(--card-cream); }
+  .metric-card[data-tone="profit"] { background: var(--card-profit); }
+  .metric-card[data-tone="margin"] { background: var(--card-margin); }
+  .metric-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    place-items: center;
+    border-radius: 15px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--st-transit) 13%, transparent);
+  }
+  [data-tone="lavender"] .metric-icon,
+  [data-tone="profit"] .metric-icon { background: color-mix(in srgb, var(--st-china) 15%, transparent); }
+  [data-tone="mint"] .metric-icon,
+  [data-tone="margin"] .metric-icon { background: color-mix(in srgb, var(--st-delivered) 14%, transparent); }
+  [data-tone="cream"] .metric-icon { background: color-mix(in srgb, #efbc3b 23%, transparent); }
+  .metric-value {
+    font-size: clamp(24px, 1.8vw, 32px);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .money-figure { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+  .money-currency { font-size: .66em; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+  .route-stations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .route-station { position: relative; min-width: 0; text-align: center; }
+  .route-connector { position: absolute; top: 17px; left: 50%; height: 2px; width: 100%; background: var(--stage-color); opacity: .55; }
+  .route-stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 10px; border-radius: 12px; transition: background 180ms; }
+  a.route-stop:hover, .route-stop[aria-current="step"] { background: color-mix(in srgb, var(--stage-color) 10%, transparent); }
+  .route-dot { position: relative; z-index: 1; width: 26px; height: 26px; flex: none; margin-bottom: 6px; border: 4px solid var(--stage-color); border-radius: 50%; background: var(--surface); transition: transform 180ms; }
+  a.route-stop:hover .route-dot, .route-stop[aria-current="step"] .route-dot { transform: scale(1.12); }
+  .route-stop[aria-current="step"] .route-dot::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--stage-color); }
+  @media (min-width: 1280px) {
+    .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .metric-grid--dashboard .metric-card { gap: 14px; padding: 20px 18px; }
+    .metric-grid--dashboard .metric-icon { width: 42px; height: 46px; }
+  }
+  @media (min-width: 1600px) {
+    .metric-grid--dashboard .metric-card { gap: 20px; padding: 22px; }
+    .metric-grid--dashboard .metric-icon { width: 48px; height: 48px; }
+  }
+  @media (min-width: 640px) and (max-width: 900px) {
+    .route-label { display: flex; min-height: 40px; align-items: center; justify-content: center; }
+  }
+  @media (max-width: 639px) {
+    .metric-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .metric-grid--dashboard .metric-card { min-height: 132px; padding: 20px; }
+    .metric-value { font-size: 28px; }
+    .route-stations { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .route-station { text-align: left; }
+    .route-stop { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 14px; padding: 12px 8px; }
+    .route-dot { grid-row: 1 / 3; margin: 0; }
+    .route-label { grid-column: 2; grid-row: 1; }
+    .route-count { grid-column: 3; grid-row: 1 / 3; }
+    .route-detail { grid-column: 2; grid-row: 2; }
+    .route-connector { top: 28px; bottom: -28px; left: 20px; width: 2px; height: auto; }
+  }
+
   /* Status badge: dot + text, coloured by --c (never colour alone). */
   .badge-dot {
     display: inline-flex;

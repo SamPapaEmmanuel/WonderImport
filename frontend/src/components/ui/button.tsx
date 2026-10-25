@@ -6,15 +6,15 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md';
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-fjord text-on-accent border-fjord hover:bg-fjord-strong hover:border-fjord-strong',
+  primary: 'bg-primary text-primary-text border-primary hover:bg-primary-hover hover:border-primary-hover shadow-sm',
   secondary: 'bg-surface text-ink border-line hover:bg-mist',
   ghost: 'bg-transparent text-ink-2 border-transparent hover:bg-mist hover:text-ink',
   danger: 'bg-rose text-on-accent border-rose hover:opacity-90',
 };
 
 const SIZE: Record<Size, string> = {
-  sm: 'h-8 px-3 text-[13px] gap-1.5',
-  md: 'h-9 px-3.5 text-sm gap-2',
+  sm: 'min-h-11 px-3 text-[13px] gap-1.5',
+  md: 'min-h-11 px-4 text-sm gap-2',
 };
 
 /** Button styling for elements that must be links (e.g. <Link>), so a link never wraps a <button>. */

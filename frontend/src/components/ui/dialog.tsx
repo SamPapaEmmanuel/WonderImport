@@ -47,7 +47,7 @@ export function Dialog({ open, onClose, title, description, children, footer, va
             </h2>
             {description && <p className="mt-0.5 text-[13px] text-ink-2">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-3 hover:bg-mist hover:text-ink" aria-label="Close">
+          <button type="button" onClick={onClose} className="grid size-11 flex-none place-items-center rounded-full text-ink-3 hover:bg-mist hover:text-ink" aria-label="Close">
             <X className="size-4" />
           </button>
         </header>
