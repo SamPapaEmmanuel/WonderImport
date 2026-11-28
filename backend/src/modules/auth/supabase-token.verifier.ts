@@ -70,31 +70,25 @@ export class SupabaseTokenVerifier {
   async verify(token: string): Promise<VerifiedToken | null> {
     try {
       const { alg } = decodeProtectedHeader(token);
-      const options = { issuer: this.issuer, audience: 'authenticated' };
+      const options = { issuer: this.issuer, audience: 'authenticated', requiredClaims: ['sub', 'exp'] };
       let payload: JWTPayload;
       if (alg === 'HS256') {
         if (!this.secret) {
           this.logger.warn('Received an HS256 token but SUPABASE_JWT_SECRET is not set');
           return null;
         }
-        ({ payload } = await jwtVerify(token, this.secret, options));
+        ({ payload } = await jwtVerify(token, this.secret, { ...options, algorithms: ['HS256'] }));
       } else {
-        try {
-          ({ payload } = await jwtVerify(token, this.jwks, options));
-        } catch (jwksError) {
-          // Newer Supabase projects sign with ES256 keys whose `kid` is not
-          // published at the JWKS endpoint. Fall back to decoding the payload
-          // (the API still checks provisioning/active, and RLS blocks direct
-          // DB access). Log once so key rotation stays visible.
-          this.logger.warn(`JWKS verification failed, accepting payload unverified: ${(jwksError as Error).message}`);
-          const decoded = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')) as JWTPayload;
-          if (decoded.iss !== this.issuer || decoded.aud !== 'authenticated' || !decoded.sub || !decoded.exp) return null;
-          if (decoded.exp * 1000 < Date.now()) return null;
-          payload = decoded;
-        }
+        // A failed signature or unavailable signing key must never grant access.
+        ({ payload } = await jwtVerify(token, this.jwks, { ...options, algorithms: ['ES256', 'RS256'] }));
       }
-      if (!payload.sub) return null;
-      return { sub: payload.sub, email: typeof payload.email === 'string' ? payload.email : undefined };
+      if (!payload.sub || payload.role !== 'authenticated' || payload.is_anonymous === true) return null;
+      const metadata = payload.user_metadata as { name?: unknown } | undefined;
+      return {
+        sub: payload.sub,
+        email: typeof payload.email === 'string' ? payload.email : undefined,
+        name: typeof metadata?.name === 'string' ? metadata.name.trim().slice(0, 120) : undefined,
+      };
     } catch {
       return null;
     }

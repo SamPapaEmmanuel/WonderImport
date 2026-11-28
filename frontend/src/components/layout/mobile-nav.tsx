@@ -43,7 +43,7 @@ export function MobileNav() {
       onClick={(e) => { if (e.target === ref.current) setOpen(false); }}
       className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-[min(310px,calc(100vw-32px))] max-w-none border-0 bg-harbour p-0 text-side-text backdrop:bg-black/45"
     >
-      <div className="flex min-h-full flex-col gap-7 px-[18px] pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-5">
+      <div className="flex min-h-full flex-col gap-7 pr-[18px] pl-[max(18px,env(safe-area-inset-left,0px))] pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-[calc(20px+env(safe-area-inset-bottom,0px))]">
         <div className="flex items-center justify-between px-2">
           <span className="flex items-center gap-2.5 text-base font-semibold text-white">
             <BrandMark />

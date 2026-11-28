@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { publicEnv } from '../env';
 
-const PUBLIC_PATHS = ['/login', '/auth/confirm', '/auth/set-password'];
+const PUBLIC_PATHS = ['/login', '/signup', '/auth/confirm', '/auth/set-password'];
 
 /**
  * Matches every Supabase auth cookie @supabase/ssr may write:
@@ -50,10 +50,10 @@ export async function updateSession(request: NextRequest) {
   // Public pages never need a session check.
   if (isPublic) {
     // Still allow /login to bounce signed-in users without a network call.
-    if (path === '/login') {
+    if (path === '/login' || path === '/signup') {
       // If arriving with expired=1, don't attempt to get/refresh the session;
       // purge the stale auth cookie so the browser stops sending dead tokens.
-      if (request.nextUrl.searchParams.get('expired') === '1') {
+      if (path === '/login' && request.nextUrl.searchParams.get('expired') === '1') {
         clearAuthCookies(request, response);
         return response;
       }

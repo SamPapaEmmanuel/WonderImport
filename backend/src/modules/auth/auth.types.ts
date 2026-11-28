@@ -13,6 +13,7 @@ export interface AuthUser {
 export interface VerifiedToken {
   sub: string;
   email?: string;
+  name?: string;
 }
 
 export type AuthedRequest = Request & { user?: AuthUser; id?: string };

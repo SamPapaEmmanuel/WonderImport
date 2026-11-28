@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
 import { PasswordInput } from '@/components/ui/password-input';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { authErrorMessage } from './auth-error';
 
 /** Only allow redirects to paths inside this app. */
 function safeNext(next?: string) {
@@ -31,29 +32,34 @@ export function LoginForm({ next, expired }: { next?: string; expired?: boolean 
       return;
     }
     setSubmitting(true);
-    const supabase = supabaseBrowser();
-    const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (authError) {
+    try {
+      const supabase = supabaseBrowser();
+      const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (authError) {
+        setError(authErrorMessage(authError));
+        return;
+      }
+      // Ensure the session was persisted to cookies before leaving /login.
+      // A client-side router.replace can fire before the cookie write lands and
+      // the proxy then bounces the first /dashboard request back to /login.
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+      if (sessionError) {
+        setError(authErrorMessage(sessionError));
+        return;
+      }
+      if (!session) {
+        setError('Sign-in succeeded but the session was not saved. Enable cookies for this site and try again.');
+        return;
+      }
+      window.location.assign(safeNext(next));
+    } catch (error) {
+      setError(authErrorMessage(error));
+    } finally {
       setSubmitting(false);
-      setError(
-        authError.message === 'Invalid login credentials'
-          ? 'That email and password do not match. Check both and try again, or use “Forgot your password?” below to set a new one.'
-          : authError.message,
-      );
-      return;
     }
-    // Ensure the session was persisted to cookies before leaving /login.
-    // A client-side router.replace can fire before the cookie write lands and
-    // the proxy then bounces the first /dashboard request back to /login.
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (!session) {
-      setSubmitting(false);
-      setError('Sign-in succeeded but the session was not saved. Enable cookies for this site and try again.');
-      return;
-    }
-    window.location.assign(safeNext(next));
   }
 
   async function sendResetLink() {
@@ -64,15 +70,20 @@ export function LoginForm({ next, expired }: { next?: string; expired?: boolean 
       return;
     }
     setResetting(true);
-    const { error: resetError } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/auth/confirm`,
-    });
-    setResetting(false);
-    if (resetError) {
-      setError(resetError.message);
-      return;
+    try {
+      const { error: resetError } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/auth/confirm`,
+      });
+      if (resetError) {
+        setError(authErrorMessage(resetError));
+        return;
+      }
+      setInfo('Password reset email sent. Open the link in that email, set a new password, then sign in again.');
+    } catch (error) {
+      setError(authErrorMessage(error));
+    } finally {
+      setResetting(false);
     }
-    setInfo('Password reset email sent. Open the link in that email, set a new password, then sign in again.');
   }
 
   return (
@@ -102,7 +113,10 @@ export function LoginForm({ next, expired }: { next?: string; expired?: boolean 
           Opened an invite link?
         </Link>
       </div>
-      <p className="text-[12.5px] text-ink-3">New to WonderImport? Use the invitation link sent to your email to set a password.</p>
+      <p className="mt-2 border-t border-line pt-5 text-[13px] text-ink-2">
+        New to WonderImport?{' '}
+        <Link href="/signup" className="font-medium text-fjord underline-offset-2 hover:underline">Create an account</Link>
+      </p>
     </form>
   );
 }

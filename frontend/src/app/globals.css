@@ -164,6 +164,8 @@
     cursor: pointer;
   }
   body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     background: var(--mist);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -293,6 +295,15 @@
     height: 7px;
     border-radius: 50%;
     background: var(--c);
+  }
+}
+
+/* Keep touch-device form text readable in portrait and landscape. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 

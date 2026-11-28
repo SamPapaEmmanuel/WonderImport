@@ -20,9 +20,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ol>
         </div>
-        <p className="text-xs">Internal tool. Access is by invitation.</p>
+        <p className="text-xs">Your import workspace, from first order to final delivery.</p>
       </aside>
-      <main id="main" className="flex items-center justify-center bg-surface px-6 py-12">
+      <main id="main" className="flex items-center justify-center bg-surface px-6 pt-[calc(3rem+env(safe-area-inset-top,0px))] pb-[calc(3rem+env(safe-area-inset-bottom,0px))]">
         <div className="w-full max-w-[380px]">{children}</div>
       </main>
     </div>

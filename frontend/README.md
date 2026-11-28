@@ -12,6 +12,12 @@ npm run dev                   # http://localhost:3000
 
 In Supabase (Authentication → URL Configuration) set **Site URL** to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` to **Redirect URLs**, so invitation and password-reset links land on the set-password screen.
 
+### Account creation
+
+The sign-in screen links to `/signup`, where people can create an account with their name, email and password. In Supabase **Authentication → Sign In / Providers**, enable **Allow new users to sign up** and the Email provider. Keep email confirmation enabled and add `http://localhost:3000/auth/confirm?flow=signup` to the allowed redirect URLs (and the corresponding URL for each deployed origin). The default confirmation template must use Supabase's confirmation URL, or a token-hash callback with `type=email` or `type=signup`.
+
+After confirming their email, new accounts automatically receive **Viewer** access when the API loads their profile. Existing invitations retain their assigned roles, and disabled accounts stay disabled. Administrators can change a viewer's role in Settings → People. Signing up does not require a service-role key in the browser; use the project's publishable key in `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
 ### Access over Wi-Fi
 
 Run both the frontend and backend on your computer, then open the frontend's
@@ -25,6 +31,41 @@ Use your WonderImport account password with your email address. Password-reset
 and invitation emails also need the network address's `/auth/confirm` URL added
 to Supabase's allowed Redirect URLs if you want to open those links on that device.
 Production keeps using its configured API URL directly.
+
+### iPhone access from anywhere
+
+The app includes a standalone Home Screen manifest, an Apple touch icon, responsive
+navigation, and safe-area spacing for the notch and home indicator. Internet is
+required to sign in and use business data; there is no offline data cache.
+
+For mobile data and use when the development computer is off, deploy both services:
+
+1. Host `frontend/` on Vercel and `backend/` on Render (the API blueprint is in
+   `../render.yaml`). Keep Supabase as the existing database and sign-in provider.
+2. Before building the frontend, set `NEXT_PUBLIC_API_URL` to the deployed HTTPS
+   API URL ending in `/api`, plus the existing Supabase URL and publishable key.
+3. Set the API's `WEB_ORIGIN` to the deployed frontend's exact HTTPS origin.
+4. In Supabase Authentication URL Configuration, set the Site URL to that frontend
+   origin and allow its `/auth/confirm` and `/auth/confirm?flow=signup` URLs.
+5. Open the deployed website in iPhone Safari and sign in. Choose Share > Add to
+   Home Screen; enable Open as Web App if shown, then tap Add. The Home Screen app
+   may ask you to sign in separately from Safari.
+
+Use the development Network URL only for same-network testing; `localhost` on an
+iPhone refers to the phone, not the development computer. See `../docs/RUNBOOK.md`
+for the production environment variables and release process.
+
+Isolated iPhone 14 Pro layout checks (WebKit, portrait/landscape, light/dark) use
+mock API responses and do not create or change business records:
+
+```bash
+npx playwright install webkit
+npm run test:mobile
+```
+
+These checks cover the sign-in layout, public manifest/icon metadata, dashboard
+width, and touch menus. Validate the final hosted app on a physical iPhone too,
+especially the keyboard, screen insets, file imports, and exports.
 
 ## Layout
 

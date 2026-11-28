@@ -46,7 +46,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh flex-none flex-col gap-8 bg-harbour px-3 py-6 text-side-text md:flex xl:px-[18px]',
+        'sticky top-0 hidden h-dvh flex-none flex-col gap-8 overflow-y-auto overscroll-contain bg-harbour px-3 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-side-text md:flex xl:px-[18px]',
         collapsed ? 'w-[80px] xl:w-[88px]' : 'w-[80px] xl:w-[264px] 2xl:w-[280px]',
       )}
     >

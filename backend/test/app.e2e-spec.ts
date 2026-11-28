@@ -57,9 +57,16 @@ describe('WonderImport API (e2e)', () => {
       await request(app.getHttpServer()).get('/api/goods').set('Authorization', 'Bearer forged').expect(401);
     });
 
-    it('rejects people who were never added', async () => {
-      const res = await as(app, 'stranger@example.com').get('/auth/me').expect(403);
-      expect(res.body.error.code).toBe('ACCOUNT_NOT_PROVISIONED');
+    it('provisions new verified accounts as viewers without granting write or administrator access', async () => {
+      const newcomer = as(app, 'stranger@example.com');
+      const res = await newcomer.get('/auth/me').expect(200);
+      expect(res.body.data).toMatchObject({ email: 'stranger@example.com', role: 'VIEWER' });
+      await newcomer.get('/goods').expect(200);
+      await newcomer.post('/goods', newGood()).expect(403);
+      await newcomer.get('/users').expect(403);
+      await newcomer.get('/auth/me').expect(200);
+      expect(await prisma.user.count({ where: { email: 'stranger@example.com' } })).toBe(1);
+      expect(await prisma.auditLog.count({ where: { entity: 'User', entityId: res.body.data.id, action: 'CREATE', note: 'Self-registration' } })).toBe(1);
     });
 
     it('links an invited person on first sign-in', async () => {

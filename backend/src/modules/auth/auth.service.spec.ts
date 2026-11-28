@@ -2,7 +2,7 @@ import { Role } from '../../generated/prisma/enums';
 import { AppException } from '../../common/errors/app-exception';
 import { AuthService } from './auth.service';
 
-function setup(users: Array<{ id: string; authId: string | null; email: string; active?: boolean }>) {
+function setup(users: Array<{ id: string; authId: string | null; email: string; active?: boolean; name?: string; role?: Role }>) {
   const rows = users.map((u) => ({ name: 'N', role: Role.STAFF, active: true, ...u }));
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
   const user = {
@@ -14,9 +14,14 @@ function setup(users: Array<{ id: string; authId: string | null; email: string; 
       r.authId = data.authId;
       return r;
     }),
+    create: jest.fn(async ({ data }: { data: { authId: string; email: string; name: string; role: Role } }) => {
+      const created = { id: `created-${rows.length}`, active: true, ...data };
+      rows.push(created);
+      return created;
+    }),
   };
   const prisma = { user, $transaction: jest.fn((fn: (tx: unknown) => unknown) => fn({ user })) };
-  return { service: new AuthService(prisma as never, audit as never), audit, rows };
+  return { service: new AuthService(prisma as never, audit as never), audit, rows, user };
 }
 
 describe('AuthService.resolveUser', () => {
@@ -36,9 +41,28 @@ describe('AuthService.resolveUser', () => {
     );
   });
 
-  it('rejects people who were never added', async () => {
+  it('creates an audited viewer profile for a new verified email account', async () => {
+    const { service, audit, rows } = setup([]);
+    const token = { sub: 'new-auth', email: ' New@Example.com ', name: '  New Person  ', role: Role.ADMIN };
+    await expect(service.resolveUser(token, 'signup-request')).resolves.toMatchObject({ authId: 'new-auth', email: 'new@example.com', name: 'New Person', role: Role.VIEWER });
+    expect(rows).toHaveLength(1);
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'CREATE', after: expect.objectContaining({ role: Role.VIEWER }), note: 'Self-registration', requestId: 'signup-request' }), expect.anything());
+  });
+
+  it('never makes the first signup an administrator', async () => {
     const { service } = setup([]);
-    await expect(service.resolveUser({ sub: 'x', email: 'stranger@example.com' })).rejects.toMatchObject({ code: 'ACCOUNT_NOT_PROVISIONED' });
+    await expect(service.resolveUser({ sub: 'first', email: 'first@example.com' })).resolves.toMatchObject({ role: Role.VIEWER });
+  });
+
+  it('does not create a profile without a verified email', async () => {
+    const { service, user } = setup([]);
+    await expect(service.resolveUser({ sub: 'x' })).rejects.toMatchObject({ code: 'ACCOUNT_NOT_PROVISIONED' });
+    expect(user.create).not.toHaveBeenCalled();
+  });
+
+  it('preserves an invited administrator role', async () => {
+    const { service } = setup([{ id: 'admin', authId: null, email: 'admin@example.com', role: Role.ADMIN }]);
+    await expect(service.resolveUser({ sub: 'admin-auth', email: 'admin@example.com' })).resolves.toMatchObject({ role: Role.ADMIN });
   });
 
   it('does not hijack an email already linked to another Supabase account', async () => {
@@ -49,5 +73,27 @@ describe('AuthService.resolveUser', () => {
   it('rejects deactivated accounts', async () => {
     const { service } = setup([{ id: 'u4', authId: 'auth-4', email: 'old@example.com', active: false }]);
     await expect(service.resolveUser({ sub: 'auth-4' })).rejects.toMatchObject({ code: 'ACCOUNT_DISABLED' });
+  });
+
+  it('does not link or reactivate a disabled invitation during signup', async () => {
+    const { service, user } = setup([{ id: 'disabled', authId: null, email: 'disabled@example.com', active: false }]);
+    await expect(service.resolveUser({ sub: 'new', email: 'disabled@example.com' })).rejects.toMatchObject({ code: 'ACCOUNT_DISABLED' });
+    expect(user.create).not.toHaveBeenCalled();
+    expect(user.update).not.toHaveBeenCalled();
+  });
+
+  it('reuses the same account after concurrent profile creation', async () => {
+    const { service, user, rows } = setup([]);
+    user.create.mockImplementationOnce(async ({ data }) => {
+      rows.push({ id: 'concurrent', active: true, ...data });
+      throw { code: 'P2002' };
+    });
+    await expect(service.resolveUser({ sub: 'new', email: 'new@example.com' })).resolves.toMatchObject({ id: 'concurrent', role: Role.VIEWER });
+  });
+
+  it('does not hide database failures as a successful signup', async () => {
+    const { service, user } = setup([]);
+    user.create.mockRejectedValueOnce(new Error('Database unavailable'));
+    await expect(service.resolveUser({ sub: 'new', email: 'new@example.com' })).rejects.toThrow('Database unavailable');
   });
 });

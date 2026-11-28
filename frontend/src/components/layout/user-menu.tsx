@@ -47,6 +47,8 @@ export function UserMenu() {
 
   if (!me) return null;
 
+  const displayName = me.name.replace(/_/g, ' ').trim();
+
   async function signOut() {
     setSigningOut(true);
     await supabaseBrowser().auth.signOut();
@@ -64,17 +66,20 @@ export function UserMenu() {
         onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`User menu for ${me.name}`}
-        className="flex min-h-11 max-w-[190px] items-center gap-2.5 rounded-full border border-line p-1 text-[13px] transition-colors hover:bg-mist xl:pr-4"
+        aria-label={`User menu for ${displayName}`}
+        className="flex min-h-11 max-w-[280px] items-center gap-2.5 rounded-full border border-line p-1 font-sans text-[15px] font-medium transition-colors hover:bg-mist xl:pr-4"
       >
-        <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-glacier text-sm font-semibold text-fjord-strong">{initials(me.name)}</span>
-        <span className="hidden min-w-0 truncate xl:inline">{me.name}</span>
+        <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-glacier text-sm font-semibold text-fjord-strong">{initials(displayName)}</span>
+        <span className="hidden min-w-0 items-center gap-1 font-sans xl:flex">
+          <span className="truncate">Welcome, {displayName}</span>
+          <span aria-hidden className="flex-none">👋</span>
+        </span>
       </button>
 
       {open && (
         <div role="menu" aria-label="Your account" className="absolute top-full right-0 z-30 mt-2 w-64 max-w-[calc(100vw-32px)] rounded-panel border border-line bg-surface py-1.5 shadow-lg">
           <div className="border-b border-line-soft px-3.5 pt-1.5 pb-3">
-            <p className="font-medium break-words">{me.name}</p>
+            <p className="font-sans text-[15px] font-medium break-words">Welcome, {displayName} <span aria-hidden>👋</span></p>
             <p className="truncate text-[12.5px] text-ink-3">{me.email}</p>
             <div className="mt-2">
               <RoleBadge>{ROLE_LABEL[me.role]}</RoleBadge>

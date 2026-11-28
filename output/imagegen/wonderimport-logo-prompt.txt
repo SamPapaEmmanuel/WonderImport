@@ -1,0 +1,8 @@
+Tool: built-in image_gen (edit mode, transparent_background=true).
+Input: C:/Users/PAPA SAM/Downloads/download.jpg
+Selected output: frontend/public/wonderimport-logo-transparent.png
+
+Prompt used for the selected image:
+Use case: background-extraction. Edit target: the supplied WonderImport logo image. Remove ONLY the white background, including the white interiors of all three loop openings, to genuine alpha transparency. Preserve the exact existing interlocking rounded loop logo: tall left cyan/green loop, medium center green/cyan/royal-blue loop, small right blue/cyan loop, preserving original silhouette, relative proportions, overlap ordering, smooth gradient colors, flat appearance and crisp antialiased edges. Do not redesign, add text, shadows, borders, outlines, glow, or a background panel. No white halos; clean edges suitable for both dark and light website backgrounds. Return a square transparent PNG with the unchanged logo centered, tightly framed with approximately 6% transparent padding on each side. The colored artwork should remain opaque.
+
+Verification: alpha transparency checked in the exterior and all three openings. Previewed over dark and white surfaces. A second cleanup candidate was not selected; the original generated candidate rendered cleanly when composited for inspection.

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseServer } from '@/lib/supabase/server';
 
 /**
- * Landing point for Supabase email links (invite, password recovery).
+ * Landing point for Supabase email links (signup, invite, password recovery).
  * Supports both the token-hash template and the PKCE `code` redirect.
  */
 export async function GET(request: NextRequest) {
@@ -21,6 +21,6 @@ export async function GET(request: NextRequest) {
   }
 
   if (!ok) return NextResponse.redirect(`${origin}/login?expired=1`);
-  const needsPassword = type === 'invite' || type === 'recovery' || !type;
+  const needsPassword = type === 'invite' || type === 'recovery' || (!type && searchParams.get('flow') !== 'signup');
   return NextResponse.redirect(`${origin}${needsPassword ? '/auth/set-password' : '/dashboard'}`);
 }

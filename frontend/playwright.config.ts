@@ -20,7 +20,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/admin.json' }, dependencies: ['setup'], testIgnore: /auth\.setup\.ts/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/admin.json' }, dependencies: ['setup'], testIgnore: [/auth\.setup\.ts/, /mobile-layout\.spec\.ts/] },
     { name: 'phone', use: { ...devices['Pixel 7'], storageState: 'e2e/.auth/admin.json' }, dependencies: ['setup'], testMatch: /a11y\.spec\.ts/ },
   ],
 });

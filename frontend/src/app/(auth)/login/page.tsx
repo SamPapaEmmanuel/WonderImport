@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <>
       <BrandMark className="lg:hidden" />
       <h1 className="mt-5 text-2xl font-semibold tracking-[-0.015em] lg:mt-0">Sign in</h1>
-      <p className="mt-1 mb-7 text-ink-2">Use the email your administrator invited.</p>
+      <p className="mt-1 mb-7 text-ink-2">Sign in with your WonderImport account.</p>
       <LoginForm next={next} expired={expired === '1'} />
     </>
   );

@@ -39,7 +39,7 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-[76px] flex-wrap items-center gap-x-2 gap-y-2 border-b border-line-soft bg-surface px-4 py-3 sm:gap-x-4 sm:px-6 xl:min-h-[84px] xl:px-8">
+    <header className="sticky top-0 z-20 flex min-h-[76px] flex-wrap items-center gap-x-2 gap-y-2 border-b border-line-soft bg-surface px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 sm:gap-x-4 sm:px-6 xl:min-h-[84px] xl:px-8">
       {/* Mobile menu */}
       <button
         type="button"

@@ -15,7 +15,7 @@ npm run dev                   # http://localhost:4000/api
 
 **Row-level security.** Supabase publishes the `public` schema through its Data API. `db:secure` switches RLS on for every WonderImport table with no policies, so the browser's publishable key cannot read them; the API connects as the table owner and is unaffected. Run it again after any migration that adds a table.
 
-**First administrator.** The seed creates a user row for `SEED_ADMIN_EMAIL`. Create the same email in Supabase (Authentication → Users → Add user, or Invite). On first sign-in the API links the Supabase account to that row and records an `ACCOUNT_LINK` audit entry. Anyone who signs in without a user row gets `ACCOUNT_NOT_PROVISIONED`.
+**First administrator.** The seed creates a user row for `SEED_ADMIN_EMAIL`. Create the same email in Supabase (Authentication → Users → Add user, or Invite). On first sign-in the API links the Supabase account to that row and records an `ACCOUNT_LINK` audit entry. Other verified email accounts are automatically provisioned as **VIEWER** with an audited `CREATE` entry. Public signup never grants administrator or staff access, including for the first account. Existing invitations retain their assigned role; disabled or conflicting linked accounts cannot gain access by signing up again. API tokens must pass signature, issuer, audience and expiry verification before any profile is created.
 
 ## Upgrading an existing Phase 1 database
 

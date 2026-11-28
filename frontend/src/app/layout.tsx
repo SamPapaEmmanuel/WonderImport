@@ -6,7 +6,12 @@ import { ThemeInit } from '@/components/layout/theme-init';
 export const metadata: Metadata = {
   title: { default: 'WonderImport', template: '%s · WonderImport' },
   description: 'Goods, shipments and profitability for the importation business.',
-  icons: { icon: '/favicon.svg' },
+  applicationName: 'WonderImport',
+  appleWebApp: { capable: true, title: 'WonderImport', statusBarStyle: 'default' },
+  icons: {
+    icon: { url: '/wonderimport-logo-transparent.png', type: 'image/png', sizes: '1254x1254' },
+    apple: { url: '/wonderimport-logo-transparent.png', type: 'image/png', sizes: '1254x1254' },
+  },
   robots: { index: false, follow: false },
 };
 

@@ -1,21 +1,20 @@
 import { cn } from '@/lib/cn';
 
 /**
- * Photo logo on a white badge tile, so the image blends with both the dark
- * sidebar and light surfaces. Plain <img> (not next/image): avoids optimizer
- * caching so logo swaps show instantly.
+ * Transparent artwork shared by the app shell and sign-in screens.
+ * Keep the surrounding surface visible through the logo's open spaces.
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'grid size-11 flex-none place-items-center overflow-hidden rounded-[14px] bg-[#fff8e5] ring-1 ring-white/20',
+        'grid size-11 flex-none place-items-center overflow-hidden',
         className,
       )}
       aria-hidden
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.jpg" alt="" width={44} height={44} className="size-11 object-cover" />
+      <img src="/wonderimport-logo-transparent.png" alt="" width={44} height={44} className="size-full scale-[1.15] object-contain" />
     </span>
   );
 }

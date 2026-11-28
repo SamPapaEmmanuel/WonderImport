@@ -8,5 +8,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // The NestJS API verifies API tokens; it must return JSON errors rather than a login-page redirect.
-  matcher: ['/((?!api(?:/|$)|_next/static|_next/image|favicon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+  matcher: ['/((?!api(?:/|$)|_next/static|_next/image|manifest\\.webmanifest$|favicon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 };

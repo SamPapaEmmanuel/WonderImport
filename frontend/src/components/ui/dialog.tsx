@@ -40,7 +40,7 @@ export function Dialog({ open, onClose, title, description, children, footer, va
       )}
     >
       <div className="flex h-full flex-col">
-        <header className="flex items-start justify-between gap-4 border-b border-line-soft px-5 py-4">
+        <header className={cn('flex items-start justify-between gap-4 border-b border-line-soft px-5 py-4', variant === 'drawer' && 'pt-[calc(1rem+env(safe-area-inset-top,0px))]')}>
           <div>
             <h2 id={titleId} className="text-base font-semibold">
               {title}
@@ -51,8 +51,8 @@ export function Dialog({ open, onClose, title, description, children, footer, va
             <X className="size-4" />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <footer className="flex justify-end gap-2 border-t border-line-soft px-5 py-3.5">{footer}</footer>}
+        <div className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-4', variant === 'drawer' && !footer && 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))]')}>{children}</div>
+        {footer && <footer className={cn('flex flex-wrap justify-end gap-2 border-t border-line-soft px-5 py-3.5', variant === 'drawer' && 'pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))]')}>{footer}</footer>}
       </div>
     </dialog>
   );
