@@ -51,15 +51,23 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
 const STOCK_CLIENT = { code: 'STOCK', name: 'Stock (unassigned)' };
 
 const CATEGORIES: Record<string, string> = {
-  Apparel: 'Tops, shirts, shorts, sleepwear',
+  Electronics: 'Small electronics and gadgets',
+  'Home Appliances': 'Kitchen, cleaning and household appliances',
+  'Fashion & Clothing': 'Tops, shirts, trousers, dresses and sleepwear',
+  Footwear: 'Sneakers and slippers',
   Bags: 'Handbags, shoulder bags, totes',
+  Accessories: 'Hats, belts, glasses and jewellery',
+  'Toys & Baby Products': 'Toys, baby clothing and baby care products',
+  'Automobile Parts': 'Vehicle parts and automotive accessories',
+};
+
+// Keep the reference spreadsheet's original categories when loading demo data.
+const DEMO_CATEGORIES: Record<string, string> = {
+  Apparel: 'Tops, shirts, shorts, sleepwear',
   Fragrance: 'Perfumes and body sprays',
   Watches: 'Wrist watches',
-  Footwear: 'Sneakers and slippers',
-  Electronics: 'Small electronics and gadgets',
   'Phone accessories': 'Cases, cords and straps',
   'Home & stationery': 'Home items, books and stationery',
-  Accessories: 'Hats, belts, glasses and jewellery',
 };
 
 const SUPPLIERS = [
@@ -174,7 +182,8 @@ async function main() {
   });
 
   const categoryIds = new Map<string, string>();
-  for (const [name, description] of Object.entries(CATEGORIES)) {
+  const categories = process.env.SEED_DEMO_GOODS === 'false' ? CATEGORIES : { ...CATEGORIES, ...DEMO_CATEGORIES };
+  for (const [name, description] of Object.entries(categories)) {
     const c = await prisma.category.upsert({ where: { name }, create: { name, description }, update: {} });
     categoryIds.set(name, c.id);
   }
