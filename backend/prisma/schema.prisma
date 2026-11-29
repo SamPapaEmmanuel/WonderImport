@@ -189,7 +189,7 @@ model Good {
   notes String?
 
   clientId   String @map("client_id") @db.Uuid
-  supplierId String @map("supplier_id") @db.Uuid
+  supplierId String? @map("supplier_id") @db.Uuid
   categoryId String @map("category_id") @db.Uuid
 
   archivedAt  DateTime? @map("archived_at") @db.Timestamptz(6)
@@ -199,7 +199,7 @@ model Good {
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   client       Client    @relation(fields: [clientId], references: [id])
-  supplier     Supplier  @relation(fields: [supplierId], references: [id])
+  supplier     Supplier? @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   category     Category  @relation(fields: [categoryId], references: [id])
   createdBy    User      @relation("GoodCreatedBy", fields: [createdById], references: [id])
   updatedBy    User?     @relation("GoodUpdatedBy", fields: [updatedById], references: [id])

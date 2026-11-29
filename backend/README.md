@@ -84,6 +84,7 @@ Sort fields for goods: `orderedAt`, `status`, `totalCost`, `expectedRevenue`, `p
 
 ### Rules enforced by the API
 
+- **Optional supplier**: goods can be created without `supplierId` (or with `null`). Updates preserve the supplier when omitted and clear it when explicitly set to `null`; supplied IDs must reference an active supplier. Exports leave Supplier blank when unspecified.
 - **Pricing** (`modules/goods/goods-financials.ts`): without an override, the selling price follows unit cost × rate × 3 and is recalculated whenever cost, rate or quantity change. A manual price survives later cost changes until it is cleared. Setting or changing a manual price requires a reason. Every financial change writes a snapshot.
 - **Exchange rate**: new goods default to the company rate; existing goods keep their stored rate when the default changes.
 - **Shipment**: one stage forward at a time. Moving back, reopening Delivered or skipping ahead is an admin correction with a reason; moving back clears the dates of later stages. Leaving China warehouse without a check-in is allowed and returns `CHINA_CHECK_IN_PENDING`.

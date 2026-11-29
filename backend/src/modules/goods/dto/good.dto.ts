@@ -68,8 +68,9 @@ export class CreateGoodDto extends GoodFields {
   @IsUUID('all', { message: 'Choose a client' })
   clientId: string;
 
+  @IsOptional()
   @IsUUID('all', { message: 'Choose a supplier' })
-  supplierId: string;
+  supplierId?: string | null;
 
   @IsUUID('all', { message: 'Choose a category' })
   categoryId: string;
@@ -147,7 +148,7 @@ export class UpdateGoodDto extends GoodFields {
 
   @IsOptional()
   @IsUUID('all', { message: 'Choose a supplier' })
-  supplierId?: string;
+  supplierId?: string | null;
 
   @IsOptional()
   @IsUUID('all', { message: 'Choose a category' })

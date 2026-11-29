@@ -12,7 +12,7 @@ export type GoodInput = {
   overrideReason?: string | null;
   retailPrice?: string | null;
   clientId?: string;
-  supplierId?: string;
+  supplierId?: string | null;
   categoryId?: string;
   status?: ShipmentStatus;
   chinaCheckedIn?: boolean;

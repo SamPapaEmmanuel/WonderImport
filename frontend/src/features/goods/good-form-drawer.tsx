@@ -61,7 +61,7 @@ function initialState(mode: GoodFormMode, defaultRate: string): FormState {
       clientId: g.client.id,
       buyerIds: [g.client.id],
       splits: [],
-      supplierId: g.supplier.id,
+      supplierId: g.supplier?.id ?? '',
       categoryId: g.category.id,
       quantity: String(g.quantity),
       quantitySold: String(g.quantitySold),
@@ -146,16 +146,14 @@ function validate(s: FormState, mode: GoodFormMode): Errors {
   return e;
 }
 
-function toPayload(s: FormState, mode: GoodFormMode, fallbackSupplierId?: string): GoodInput {
+function toPayload(s: FormState, mode: GoodFormMode): GoodInput {
   const nullable = (v: string) => (v.trim() ? v.trim() : null);
-  // Supplier is hidden from the form: keep the existing one on edit, or the
-  // default active supplier on create, so the required API field still sends.
-  const supplierId = s.supplierId || fallbackSupplierId || '';
+  // Preserve existing supplier links on edit; new goods can leave it unspecified.
   const full: GoodInput = {
     itemName: s.itemName.trim(),
     trackingNumber: nullable(s.trackingNumber),
     clientId: s.clientId,
-    supplierId,
+    supplierId: s.supplierId || undefined,
     categoryId: s.categoryId,
     quantity: Number(s.quantity),
     quantitySold: Number(s.quantitySold),
@@ -253,13 +251,7 @@ export function GoodFormDrawer({ state, onClose, onSaved }: Props) {
     setErrors(v);
     if (Object.keys(v).length) return;
 
-    // Hidden supplier: fall back to the first active supplier so create still sends a valid id.
-    const fallbackSupplierId = !isEdit && !form.supplierId ? (lookups?.suppliers[0]?.id ?? '') : undefined;
-    const payload = toPayload(form, state!, fallbackSupplierId);
-    if (!isEdit && !payload.supplierId) {
-      setErrors({ form: 'No active supplier exists yet. Add one under Master data first.' });
-      return;
-    }
+    const payload = toPayload(form, state!);
     if (isEdit && Object.keys(payload).length === 0) {
       onClose();
       return;

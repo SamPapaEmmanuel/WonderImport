@@ -1,8 +1,10 @@
 import Decimal from 'decimal.js';
+import { Workbook } from 'exceljs';
 import { Role, ShipmentStatus } from '../../generated/prisma/enums';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { GoodsService } from './goods.service';
+import { buildGoodsWorkbook } from '../exports/workbooks';
 
 const staff: AuthUser = { id: 'u-staff', authId: 'a1', email: 's@x.com', name: 'Staff', role: Role.STAFF };
 const admin: AuthUser = { ...staff, id: 'u-admin', role: Role.ADMIN };
@@ -32,7 +34,11 @@ function setup(row = fixture()) {
     good: {
       findUnique: jest.fn(async () => current),
       update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-        current = { ...current, ...data };
+        const stored = Object.fromEntries(Object.entries(data).map(([key, value]) => [
+          key, current[key as keyof typeof current] instanceof Decimal && value != null ? new Decimal(String(value)) : value,
+        ]));
+        current = { ...current, ...stored };
+        if (data.supplierId === null) current.supplier = null as never;
         return current;
       }),
       create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => ({ ...current, id: 'g-new', clientId: data.clientId })),
@@ -86,8 +92,65 @@ function setup(row = fixture()) {
   };
   const audit = new AuditService(prisma as never);
   const service = new GoodsService(prisma as never, audit, { getPricing: async () => ({ defaultExchangeRate: '1.887', priceMultiplier: '3' }) } as never);
-  return { service, tx, current: () => current };
+  return { service, tx, prisma, current: () => current };
 }
+
+describe('GoodsService optional supplier', () => {
+  const input = { itemName: 'Mini Fan', quantity: 2, unitCost: '4', clientId: 'c1', categoryId: 'k1' };
+
+  it.each([undefined, null])('creates a good with supplierId=%s when there are no suppliers', async (supplierId) => {
+    const { service, tx, prisma } = setup(fixture({ supplierId: null, supplier: null }));
+    const result = await service.create({ ...input, supplierId }, staff);
+    expect(prisma.supplier.findUnique).not.toHaveBeenCalled();
+    expect(tx.good.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ supplierId: null }) }));
+    expect(result.supplier).toBeNull();
+    expect(tx.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ action: 'CREATE', after: expect.objectContaining({ supplierId: null }) }) }));
+  });
+
+  it('preserves an existing supplier when editing other fields', async () => {
+    const { service, tx, current } = setup();
+    await service.update('g1', { itemName: 'Updated fan' }, staff);
+    expect(current().supplierId).toBe('s1');
+    expect(tx.good.update.mock.calls[0][0].data).not.toHaveProperty('supplierId');
+  });
+
+  it('clears an existing supplier only when explicitly requested', async () => {
+    const { service, tx, prisma, current } = setup();
+    await service.update('g1', { supplierId: null }, staff);
+    expect(current().supplierId).toBeNull();
+    expect(prisma.supplier.findUnique).not.toHaveBeenCalled();
+    expect(tx.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ action: 'UPDATE', after: expect.objectContaining({ supplierId: null }) }) }));
+  });
+
+  it('still validates a supplied ID on create and update', async () => {
+    const { service, tx, prisma } = setup();
+    prisma.supplier.findUnique.mockResolvedValue({ id: 's-archived', archivedAt: new Date() } as never);
+    await expect(service.create({ ...input, supplierId: 's-archived' }, staff)).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await expect(service.update('g1', { supplierId: 's-archived' }, staff)).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(tx.good.create).not.toHaveBeenCalled();
+    expect(tx.good.update).not.toHaveBeenCalled();
+  });
+
+  it('duplicates a good without a supplier', async () => {
+    const { service, tx } = setup(fixture({ supplierId: null, supplier: null }));
+    const result = await service.duplicate('g1', staff);
+    expect(tx.good.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ supplierId: null }) }));
+    expect(result.supplier).toBeNull();
+  });
+
+  it('exports a blank supplier cell when no supplier is recorded', async () => {
+    const { service } = setup(fixture({ supplierId: null, supplier: null }));
+    const good = await service.get('g1');
+    const buffer = await buildGoodsWorkbook([good], { exportedBy: 'Staff', exportedAt: new Date(), filters: [], sort: 'itemName:asc' });
+    const workbook = new Workbook();
+    await workbook.xlsx.load(buffer as never);
+    const sheet = workbook.getWorksheet('Goods')!;
+    let supplierColumn = 0;
+    sheet.getRow(1).eachCell((cell, column) => { if (cell.value === 'Supplier') supplierColumn = column; });
+    expect(supplierColumn).toBeGreaterThan(0);
+    expect(sheet.getRow(2).getCell(supplierColumn).value).toBeNull();
+  });
+});
 
 describe('GoodsService shipment operations', () => {
   it('advances one stage, stamps the stage date, writes history and audit, and warns about a missing check-in', async () => {

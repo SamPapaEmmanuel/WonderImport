@@ -67,7 +67,7 @@ export async function buildGoodsWorkbook(rows: GoodView[], info: { exportedBy: s
     { header: 'Client', key: 'client', width: 20, value: (g) => g.client.name },
     { header: 'Client code', key: 'clientCode', width: 11, value: (g) => g.client.code },
     { header: 'Buyers (split sales)', key: 'buyers', width: 30, value: (g) => (g.buyers?.length ? g.buyers.map((b) => `${b.name} (${b.code})`).join('; ') : '') },
-    { header: 'Supplier', key: 'supplier', width: 18, value: (g) => g.supplier.name },
+    { header: 'Supplier', key: 'supplier', width: 18, value: (g) => g.supplier?.name ?? null },
     { header: 'Category', key: 'category', width: 16, value: (g) => g.category.name },
     { header: 'Status', key: 'status', width: 16, value: (g) => STATUS_LABEL[g.status] },
     { header: 'China check-in', key: 'checkIn', width: 13, value: (g) => (g.chinaCheckedIn ? 'Yes' : 'No') },

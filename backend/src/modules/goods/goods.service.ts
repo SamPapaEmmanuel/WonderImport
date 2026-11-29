@@ -106,7 +106,7 @@ export class GoodsService {
           chinaCheckedInAt: checkedIn ? now : null,
           chinaCheckedInById: checkedIn ? actor.id : null,
           clientId: dto.clientId,
-          supplierId: dto.supplierId,
+          supplierId: dto.supplierId ?? null,
           categoryId: dto.categoryId,
           createdById: actor.id,
         },
@@ -166,7 +166,7 @@ export class GoodsService {
 
     const changedRefs = {
       clientId: dto.clientId && dto.clientId !== existing.clientId ? dto.clientId : undefined,
-      supplierId: dto.supplierId && dto.supplierId !== existing.supplierId ? dto.supplierId : undefined,
+      supplierId: dto.supplierId !== undefined && dto.supplierId !== existing.supplierId ? dto.supplierId : undefined,
       categoryId: dto.categoryId && dto.categoryId !== existing.categoryId ? dto.categoryId : undefined,
     };
     const errors = [
@@ -183,7 +183,7 @@ export class GoodsService {
     if (dto.retailPrice !== undefined) data.retailPrice = dto.retailPrice;
     if (dto.notes !== undefined) data.notes = dto.notes;
     if (changedRefs.clientId) data.clientId = changedRefs.clientId;
-    if (changedRefs.supplierId) data.supplierId = changedRefs.supplierId;
+    if (changedRefs.supplierId !== undefined) data.supplierId = changedRefs.supplierId;
     if (changedRefs.categoryId) data.categoryId = changedRefs.categoryId;
     if (dto.orderedAt !== undefined) data.orderedAt = dto.orderedAt ? dateOnly(dto.orderedAt) : null;
     for (const key of STAGE_DATE_KEYS) {
@@ -498,7 +498,7 @@ export class GoodsService {
   }
 
   /** Each referenced client, supplier and category must exist and not be archived. */
-  private async checkReferences(refs: { clientId?: string; supplierId?: string; categoryId?: string }): Promise<FieldError[]> {
+  private async checkReferences(refs: { clientId?: string; supplierId?: string | null; categoryId?: string }): Promise<FieldError[]> {
     const select = { id: true, archivedAt: true } as const;
     const [client, supplier, category] = await Promise.all([
       refs.clientId ? this.prisma.client.findUnique({ where: { id: refs.clientId }, select }) : undefined,
@@ -506,7 +506,7 @@ export class GoodsService {
       refs.categoryId ? this.prisma.category.findUnique({ where: { id: refs.categoryId }, select }) : undefined,
     ]);
     const errors: FieldError[] = [];
-    const check = (field: string, label: string, given: string | undefined, row: { archivedAt: Date | null } | null | undefined) => {
+    const check = (field: string, label: string, given: string | null | undefined, row: { archivedAt: Date | null } | null | undefined) => {
       if (!given) return;
       if (!row) errors.push({ field, code: 'not_found', message: `That ${label} no longer exists` });
       else if (row.archivedAt) errors.push({ field, code: 'archived', message: `That ${label} is archived` });

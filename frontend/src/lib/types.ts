@@ -111,7 +111,7 @@ export interface Good {
   dates: StageDates;
   notes: string | null;
   client: { id: string; code: string; name: string; isStock: boolean };
-  supplier: { id: string; name: string };
+  supplier: { id: string; name: string } | null;
   category: { id: string; name: string };
   archivedAt: string | null;
   createdAt: string;
